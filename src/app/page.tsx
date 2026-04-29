@@ -57,15 +57,21 @@ export default function HomePage() {
 
   return (
     <main className="min-h-screen bg-[var(--color-bg)]">
-      {/* 顶部导航 */}
+      {/* 顶部导航 - 仅在非首页显示返回 */}
       <header className="sticky top-0 z-50 bg-[var(--color-bg)]/80 backdrop-blur-md border-b border-[var(--color-border)]">
         <div className="max-w-2xl mx-auto px-6 py-4 flex items-center justify-between">
-          <button onClick={handleBack} className="flex items-center gap-2 text-[var(--color-text-secondary)] hover:text-[var(--color-text)] transition-colors">
-            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
-            </svg>
-            <span className="text-sm">返回</span>
-          </button>
+          {step !== "home" && (
+            <button 
+              onClick={handleBack} 
+              className="flex items-center gap-2 text-[var(--color-text-secondary)] hover:text-[var(--color-text)] transition-colors"
+            >
+              <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
+              </svg>
+              <span className="text-sm">返回</span>
+            </button>
+          )}
+          {step === "home" && <div />}
           <div className="flex items-center gap-2">
             <span className="w-2 h-2 bg-[#22c55e] rounded-full animate-pulse"></span>
             <span className="text-xs text-[var(--color-text-tertiary)]">
@@ -76,16 +82,16 @@ export default function HomePage() {
       </header>
 
       {/* 内容区域 */}
-      <div className="max-w-2xl mx-auto px-6 py-12">
+      <div className="max-w-2xl mx-auto px-6 py-16">
         {/* 首页 */}
         {step === "home" && (
           <div className="animate-fade-in">
             {/* Logo */}
-            <div className="text-center mb-12">
-              <div className="inline-flex items-center justify-center w-16 h-16 bg-[var(--color-accent)] rounded-2xl mb-4">
+            <div className="text-center mb-16">
+              <div className="inline-flex items-center justify-center w-16 h-16 bg-[var(--color-accent)] rounded-2xl mb-6">
                 <span className="text-white text-2xl font-bold">?</span>
               </div>
-              <h1 className="text-3xl font-semibold text-[var(--color-text)] mb-2">
+              <h1 className="text-3xl font-semibold text-[var(--color-text)] mb-3">
                 What If
               </h1>
               <p className="text-[var(--color-text-secondary)]">
@@ -93,37 +99,40 @@ export default function HomePage() {
               </p>
             </div>
 
-            {/* 今日题目卡片 */}
-            <div className="notion-card mb-6 animate-slide-up">
-              <div className="flex items-center gap-3 mb-6">
-                <span className="notion-tag notion-tag-blue">今日选择</span>
-                <span className="text-xs text-[var(--color-text-tertiary)]">
-                  {question.tags.map(tag => `#${tag}`).join(' ')}
-                </span>
+            {/* 今日题目卡片 - Notion 风格，大量留白 */}
+            <div className="notion-card animate-slide-up">
+              {/* 标题区域 */}
+              <div className="mb-8">
+                <h2 className="text-3xl font-semibold text-[var(--color-text)] mb-4 leading-tight">
+                  {question.title}
+                </h2>
+                
+                {/* 标签区域 - 单独一行，更小更淡 */}
+                <div className="flex items-center gap-4 text-sm text-[var(--color-text-tertiary)]">
+                  <span className="notion-tag notion-tag-blue">今日选择 · 第12期</span>
+                  <span className="text-[var(--color-text-tertiary)]">·</span>
+                  <div className="flex items-center gap-2">
+                    {question.tags.map(tag => (
+                      <span key={tag} className="hover:text-[var(--color-text-secondary)] transition-colors cursor-default">
+                        #{tag}
+                      </span>
+                    ))}
+                  </div>
+                </div>
               </div>
 
-              {/* 标题 */}
-              <h2 className="text-2xl font-semibold text-[var(--color-text)] mb-6">
-                {question.title}
-              </h2>
-
-              {/* 背景故事 */}
-              <div className="prose prose-neutral mb-8">
-                <div className="text-[var(--color-text-secondary)] leading-relaxed whitespace-pre-line text-base">
+              {/* 背景故事 - 增加留白 */}
+              <div className="mb-12 py-6 border-y border-[var(--color-border)]">
+                <div className="text-[var(--color-text-secondary)] leading-relaxed text-base">
                   {question.background}
                 </div>
               </div>
 
-              {/* 分隔线 */}
-              <div className="border-t border-[var(--color-border)] my-6"></div>
-
-              {/* 问题 */}
-              <p className="text-lg font-medium text-[var(--color-text)] mb-6">
-                你选择：
-              </p>
-
-              {/* 选项 */}
-              <div className="space-y-4">
+              {/* 选项区域 - 更突出 */}
+              <div className="space-y-5">
+                <p className="text-sm font-medium text-[var(--color-text-tertiary)] uppercase tracking-wide">
+                  你的选择
+                </p>
                 <OptionCard
                   type="A"
                   text={question.optionA.text}
@@ -137,10 +146,10 @@ export default function HomePage() {
               </div>
             </div>
 
-            {/* 底部说明 */}
-            <div className="text-center text-sm text-[var(--color-text-tertiary)]">
+            {/* 底部说明 - 更小更淡 */}
+            <div className="mt-8 text-center text-xs text-[var(--color-text-tertiary)] space-y-1">
               <p>选择后查看你的结局</p>
-              <p className="mt-1">想知道另一条路？看完广告解锁</p>
+              <p>想知道另一条路？看完广告解锁</p>
             </div>
           </div>
         )}
@@ -162,7 +171,7 @@ export default function HomePage() {
         {/* 我的结局页 */}
         {step === "ending" && userChoice && (
           <div className="animate-fade-in">
-            <div className="mb-8">
+            <div className="mb-12">
               <span className="notion-tag notion-tag-blue mb-4 inline-block">
                 你的选择
               </span>
@@ -173,11 +182,11 @@ export default function HomePage() {
             <EndingTimeline ending={question[userChoice === "A" ? "optionA" : "optionB"].ending} />
             
             {!hasWatchedAd && (
-              <div className="mt-12 p-6 bg-[var(--color-bg-secondary)] rounded-xl text-center">
-                <p className="text-[var(--color-text-secondary)] mb-4">
+              <div className="mt-16 p-8 bg-[var(--color-bg-secondary)] rounded-2xl text-center">
+                <p className="text-[var(--color-text-secondary)] mb-5">
                   想知道另一条路会怎样？
                 </p>
-                <button onClick={handleUnlockAnother} className="notion-btn notion-btn-accent">
+                <button onClick={handleUnlockAnother} className="notion-btn notion-btn-accent px-8 py-3">
                   <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z" />
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
@@ -192,7 +201,7 @@ export default function HomePage() {
         {/* 另一条路页 */}
         {step === "another" && userChoice && (
           <div className="animate-fade-in">
-            <div className="mb-8">
+            <div className="mb-12">
               <span className="notion-tag mb-4 inline-block bg-[#fef3c7] text-[#92400e]">
                 彼岸 · 另一条路
               </span>
@@ -202,7 +211,7 @@ export default function HomePage() {
             </div>
             <EndingTimeline ending={question[userChoice === "A" ? "optionB" : "optionA"].ending} />
             
-            <div className="mt-12 p-6 bg-[var(--color-bg-secondary)] rounded-xl text-center">
+            <div className="mt-16 p-8 bg-[var(--color-bg-secondary)] rounded-2xl text-center">
               <p className="text-[var(--color-text-secondary)] mb-2">
                 两条路都看完了
               </p>
@@ -217,7 +226,7 @@ export default function HomePage() {
   );
 }
 
-// 选项卡片组件
+// 选项卡片组件 - 更突出更有吸引力
 function OptionCard({
   type,
   text,
@@ -227,29 +236,45 @@ function OptionCard({
   text: string;
   onClick: () => void;
 }) {
-  const colors = type === "A"
-    ? "border-[var(--color-accent)] bg-gradient-to-br from-blue-50 to-indigo-50"
-    : "border-[var(--color-border)] hover:border-[var(--color-text-secondary)]";
-
+  const isOptionA = type === "A";
+  
   return (
     <button
       onClick={onClick}
       className={`
-        w-full p-5 text-left border-2 rounded-xl transition-all duration-200
-        option-card ${colors}
+        w-full p-6 text-left rounded-xl transition-all duration-200
+        option-card group
+        ${isOptionA 
+          ? "bg-[var(--color-text)] text-white" 
+          : "bg-[var(--color-bg)] text-[var(--color-text)] border-2 border-[var(--color-border)]"
+        }
       `}
     >
-      <div className="flex items-start gap-4">
+      <div className="flex items-start gap-5">
         <span className={`
-          flex-shrink-0 w-8 h-8 rounded-lg flex items-center justify-center
-          text-sm font-semibold
-          ${type === "A" ? "bg-[var(--color-accent)] text-white" : "bg-[var(--color-bg-secondary)] text-[var(--color-text-secondary)]"}
+          flex-shrink-0 w-10 h-10 rounded-xl flex items-center justify-center
+          text-base font-bold transition-transform duration-200 group-hover:scale-105
+          ${isOptionA 
+            ? "bg-white/20 text-white" 
+            : "bg-[var(--color-bg-secondary)] text-[var(--color-text-secondary)]"
+          }
         `}>
           {type}
         </span>
-        <span className="text-[var(--color-text)] leading-relaxed pt-1">
+        <span className={`leading-relaxed pt-1.5 text-lg ${isOptionA ? "text-white/90" : ""}`}>
           {text}
         </span>
+        <svg 
+          className={`
+            w-5 h-5 ml-auto flex-shrink-0 transition-all duration-200 mt-2
+            ${isOptionA ? "text-white/60 group-hover:text-white group-hover:translate-x-1" : "text-[var(--color-text-tertiary)] group-hover:text-[var(--color-accent)] group-hover:translate-x-1"}
+          `} 
+          fill="none" 
+          stroke="currentColor" 
+          viewBox="0 0 24 24"
+        >
+          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
+        </svg>
       </div>
     </button>
   );
@@ -284,12 +309,12 @@ function EndingView({
       </div>
 
       {/* 选择的文字 */}
-      <h2 className="text-2xl font-semibold text-[var(--color-text)] mb-8">
+      <h2 className="text-3xl font-semibold text-[var(--color-text)] mb-10 leading-tight">
         {question[choice === "A" ? "optionA" : "optionB"].text}
       </h2>
 
       {/* 结局预览 */}
-      <div className="space-y-4 mb-8">
+      <div className="space-y-5 mb-10">
         <EndingPreview year="第1年" text={ending.year1} delay={0} />
         <EndingPreview year="第3年" text={ending.year3} delay={1} />
         <EndingPreview year="第5年" text={ending.year5} delay={2} />
@@ -298,14 +323,14 @@ function EndingView({
 
       {/* 操作按钮 */}
       <div className="flex flex-col sm:flex-row gap-4">
-        <button onClick={onViewEnding} className="notion-btn notion-btn-primary flex-1">
+        <button onClick={onViewEnding} className="notion-btn notion-btn-primary flex-1 py-4">
           <span>查看完整结局</span>
           <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
           </svg>
         </button>
         {showAnotherOption && (
-          <button onClick={onUnlockAnother} className="notion-btn notion-btn-secondary flex-1">
+          <button onClick={onUnlockAnother} className="notion-btn notion-btn-secondary flex-1 py-4">
             <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
@@ -334,16 +359,16 @@ function EndingPreview({
 
   return (
     <div className={`notion-card animate-fade-in opacity-0 delay-${delay}`} style={{ animationFillMode: 'forwards' }}>
-      <div className="flex items-start gap-4">
+      <div className="flex items-start gap-5">
         <span className="notion-tag flex-shrink-0">{year}</span>
         <div className="flex-1">
-          <p className="text-[var(--color-text-secondary)] text-sm leading-relaxed">
+          <p className="text-[var(--color-text-secondary)] text-base leading-relaxed">
             {displayText}
           </p>
           {shouldTruncate && (
             <button
               onClick={() => setExpanded(!expanded)}
-              className="mt-2 text-xs text-[var(--color-accent)] hover:underline"
+              className="mt-3 text-xs text-[var(--color-accent)] hover:underline"
             >
               {expanded ? "收起" : "展开"}
             </button>
@@ -368,11 +393,11 @@ function EndingTimeline({ ending }: { ending: Ending }) {
       {timelineItems.map((item, index) => (
         <div key={item.year} className="timeline-item animate-fade-in opacity-0" style={{ animationDelay: `${index * 0.15}s`, animationFillMode: 'forwards' }}>
           <div className="timeline-dot"></div>
-          <div className="ml-4">
-            <span className="notion-tag notion-tag-blue mb-2 inline-block">
+          <div className="ml-5">
+            <span className="notion-tag notion-tag-blue mb-3 inline-block">
               {item.year}
             </span>
-            <p className="text-[var(--color-text-secondary)] leading-relaxed">
+            <p className="text-[var(--color-text-secondary)] leading-relaxed text-base">
               {item.text}
             </p>
           </div>
